@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: portfolio-management
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/portfolio}
+    username: ${DB_USERNAME:portfolio}
+    password: ${DB_PASSWORD:portfolio}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+    open-in-view: false
+    show-sql: ${JPA_SHOW_SQL:false}
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+# Credenciais em memória (segurança básica). Ajustáveis por variáveis de ambiente.
+app:
+  security:
+    admin:
+      username: ${ADMIN_USERNAME:admin}
+      password: ${ADMIN_PASSWORD:admin123}
+    user:
+      username: ${USER_USERNAME:user}
+      password: ${USER_PASSWORD:user123}
+
+# Endereço da API REST externa (mockada) de membros.
+# Por padrão aponta para o mock embarcado nesta mesma aplicação.
+member-api:
+  base-url: ${MEMBER_API_BASE_URL:http://localhost:${SERVER_PORT:8080}/mock-api}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.portfolio: INFO

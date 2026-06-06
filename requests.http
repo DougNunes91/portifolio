@@ -1,0 +1,94 @@
+### Coleção de exemplos de requisições (VS Code REST Client / IntelliJ HTTP Client)
+### Autenticação HTTP Basic — admin:admin123 (escrita) | user:user123 (somente leitura)
+
+@baseUrl = http://localhost:8080
+@admin = admin:admin123
+@user = user:user123
+
+### 1) (API externa mockada) Criar um membro funcionário diretamente no serviço externo
+POST {{baseUrl}}/mock-api/members
+Content-Type: application/json
+
+{
+  "name": "Fernanda Alves",
+  "attribution": "funcionário"
+}
+
+### 2) (API externa mockada) Listar membros existentes (1=gerente, 2..4=funcionário, 5=estagiário)
+GET {{baseUrl}}/mock-api/members
+
+### 3) Criar membro através da API da aplicação (encaminha para a API externa)
+POST {{baseUrl}}/api/members
+Authorization: Basic {{admin}}
+Content-Type: application/json
+
+{
+  "name": "Gustavo Lima",
+  "attribution": "funcionário"
+}
+
+### 4) Criar um projeto (gerente = membro id 1)
+POST {{baseUrl}}/api/projects
+Authorization: Basic {{admin}}
+Content-Type: application/json
+
+{
+  "name": "Modernização do ERP",
+  "startDate": "2026-01-10",
+  "expectedEndDate": "2026-04-10",
+  "totalBudget": 85000.00,
+  "description": "Substituição do sistema legado.",
+  "managerId": 1
+}
+
+### 5) Consultar um projeto
+GET {{baseUrl}}/api/projects/1
+Authorization: Basic {{user}}
+
+### 6) Listar projetos com filtros e paginação
+GET {{baseUrl}}/api/projects?status=EM_ANALISE&minBudget=10000&page=0&size=10&sort=name,asc
+Authorization: Basic {{user}}
+
+### 7) Avançar o status (em análise -> análise realizada)
+PATCH {{baseUrl}}/api/projects/1/status
+Authorization: Basic {{admin}}
+Content-Type: application/json
+
+{
+  "status": "ANALISE_REALIZADA"
+}
+
+### 8) Alocar membros funcionários (ids 2 e 3) ao projeto
+POST {{baseUrl}}/api/projects/1/members
+Authorization: Basic {{admin}}
+Content-Type: application/json
+
+{
+  "memberIds": [2, 3]
+}
+
+### 9) Remover um membro do projeto
+DELETE {{baseUrl}}/api/projects/1/members/3
+Authorization: Basic {{admin}}
+
+### 10) Atualizar dados do projeto
+PUT {{baseUrl}}/api/projects/1
+Authorization: Basic {{admin}}
+Content-Type: application/json
+
+{
+  "name": "Modernização do ERP - Fase 2",
+  "startDate": "2026-01-10",
+  "expectedEndDate": "2026-09-10",
+  "totalBudget": 520000.00,
+  "description": "Escopo ampliado (risco alto).",
+  "managerId": 1
+}
+
+### 11) Relatório resumido do portfólio
+GET {{baseUrl}}/api/reports/portfolio
+Authorization: Basic {{user}}
+
+### 12) Excluir um projeto (permitido apenas fora de iniciado/em andamento/encerrado)
+DELETE {{baseUrl}}/api/projects/1
+Authorization: Basic {{admin}}
